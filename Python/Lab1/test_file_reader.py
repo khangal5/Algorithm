@@ -1,18 +1,27 @@
-from file_reader import read_text_file
+import unittest
+from file_reader import read_text_file, FileMissingError, IsDirectoryError
 
-print("File path and content:")
 
-while True:
-    path = input("File: ")
-    if path.lower() == "done":
-        break
+class TestReadTextFile(unittest.TestCase):
+    def test_read_existing_file(self):
 
-    expected_content = input("content: ")
+        content = read_text_file("test1.txt")
+        self.assertIsInstance(content, str)
+        self.assertGreater(len(content), 0)
 
-    content = read_text_file(path)
-    print(f"Content:\n{content}")
+    def test_read_empty_file(self):
 
-    if content.strip() == expected_content.strip():
-        print("Result: PASS")
-    else:
-        print(f"Result: FAIL ({expected_content})")
+        content = read_text_file("test2.txt")
+        self.assertEqual(content, "")
+
+    def test_file_not_found(self):
+        with self.assertRaises(FileMissingError):
+            read_text_file("does_not_exist.txt")
+
+    def test_is_directory(self):
+        with self.assertRaises(IsDirectoryError):
+            read_text_file(".")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
